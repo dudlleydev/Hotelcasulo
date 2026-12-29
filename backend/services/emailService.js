@@ -30,7 +30,7 @@ function bookingSummary(b, s) {
     `Quarto: ${b.room_name}`,
     `Check-in: ${dmy(b.checkin)} (a partir das ${s.checkin_time})`,
     `Check-out: ${dmy(b.checkout)} (até às ${s.checkout_time})`,
-    `Diárias: ${b.nights} · Hóspedes: ${b.guests}`,
+    `Diárias: ${b.nights} · Hóspedes: ${b.adults} adulto(s)${b.children ? ' + ' + b.children + ' criança' : ''}`,
     `Total: ${brl(b.total_cents)} (Pix)`,
   ].join('\n');
 }

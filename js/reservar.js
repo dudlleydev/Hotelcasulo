@@ -18,31 +18,32 @@
   }
   function summary(b) {
     if (!b) { aside.innerHTML = '<div class="card sum"><h3>Resumo</h3><dl><dt>Diária</dt><dd>R$ 79,90 por quarto*</dd><dt>Café da manhã</dt><dd>Não incluso</dd><dt>Pagamento</dt><dd>Pix, direto no site</dd></dl><p class="hint" style="margin-top:12px">*Valor inicial; o total aparece depois que você escolhe as datas.</p></div>'; Site.load().then((s) => { if (S.step === 1 && !S.room && s.rooms.length) { const m = Math.min.apply(null, s.rooms.map((r) => r.price_cents)); aside.querySelector('dd').textContent = money(m) + ' por quarto*'; } }).catch(() => {}); return; }
-    aside.innerHTML = '<div class="card sum"><h3>Resumo da reserva</h3><dl><dt>Quarto</dt><dd>' + esc(b.room_name) + '</dd><dt>Entrada</dt><dd>' + esc(fmtDow(b.checkin)) + '</dd><dt>Saída</dt><dd>' + esc(fmtDow(b.checkout)) + '</dd><dt>Hóspedes</dt><dd>' + b.guests + '</dd><dt>Café da manhã</dt><dd>Não incluso</dd></dl><div class="total"><span>' + b.nights + ' diária(s) × ' + money(b.rate_cents) + '</span><b>' + money(b.total_cents) + '</b></div></div>';
+    aside.innerHTML = '<div class="card sum"><h3>Resumo da reserva</h3><dl><dt>Quarto</dt><dd>' + esc(b.room_name) + '</dd><dt>Entrada</dt><dd>' + esc(fmtDow(b.checkin)) + '</dd><dt>Saída</dt><dd>' + esc(fmtDow(b.checkout)) + '</dd><dt>Hóspedes</dt><dd>' + esc(b.guests_label) + '</dd><dt>Café da manhã</dt><dd>Não incluso</dd></dl><div class="total"><span>' + b.nights + ' diária(s) × ' + money(b.rate_cents) + '</span><b>' + money(b.total_cents) + '</b></div></div>';
   }
   const alertBox = (t, msg) => '<div class="alert ' + t + '" role="' + (t === 'error' ? 'alert' : 'status') + '">' + msg + '</div>';
 
   /* ---------------- 1: datas e quartos ---------------- */
   function step1(auto) {
     clearTimers(); stepper(1); summary(null);
-    const q = S.q || { checkin: addDays(today(), 1), checkout: addDays(today(), 2), guests: 2 };
+    const q = S.q || { checkin: addDays(today(), 1), checkout: addDays(today(), 2), adults: 2, children: 0 };
     main.innerHTML = '<form id="f1" class="card" novalidate><div class="row2"><div class="f"><label class="l" for="a-ci">Entrada</label><input type="date" id="a-ci" min="' + today() + '" value="' + esc(q.checkin) + '" required></div>' +
       '<div class="f"><label class="l" for="a-co">Saída</label><input type="date" id="a-co" min="' + addDays(q.checkin, 1) + '" value="' + esc(q.checkout) + '" required></div></div>' +
-      '<div class="f" style="max-width:220px"><label class="l" for="a-g">Hóspedes</label><select id="a-g">' + [1, 2, 3, 4, 5, 6].map((n) => '<option' + (n === Number(q.guests) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+      '<div class="row2"><div class="f"><label class="l" for="a-a">Adultos</label><select id="a-a">' + [1, 2].map((n) => '<option' + (n === Number(q.adults || q.guests || 2) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+      '<div class="f"><label class="l" for="a-c">Crianças</label><select id="a-c">' + [0, 1].map((n) => '<option' + (n === Number(q.children || 0) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div></div><p class="hint" style="margin-top:-6px">Cada quarto comporta até 2 adultos e 1 criança.</p>' +
       '<div id="e1"></div><button class="btn" type="submit">Ver quartos disponíveis</button></form><div id="res" style="margin-top:20px"></div>';
     const ci = $('#a-ci'), co = $('#a-co');
     ci.addEventListener('change', () => { co.min = addDays(ci.value, 1); if (co.value <= ci.value) co.value = addDays(ci.value, 1); });
-    $('#f1').addEventListener('submit', (ev) => { ev.preventDefault(); search({ checkin: ci.value, checkout: co.value, guests: $('#a-g').value }); });
+    $('#f1').addEventListener('submit', (ev) => { ev.preventDefault(); search({ checkin: ci.value, checkout: co.value, adults: $('#a-a').value, children: $('#a-c').value }); });
     if (auto) search(q);
   }
   async function search(q) {
     S.q = q; $('#e1').innerHTML = ''; const res = $('#res'); res.innerHTML = '<div class="loading">Buscando…</div>';
     try {
-      const r = await api('/api/availability?checkin=' + encodeURIComponent(q.checkin) + '&checkout=' + encodeURIComponent(q.checkout) + '&guests=' + encodeURIComponent(q.guests));
+      const r = await api('/api/availability?checkin=' + encodeURIComponent(q.checkin) + '&checkout=' + encodeURIComponent(q.checkout) + '&adults=' + encodeURIComponent(q.adults || q.guests || 2) + '&children=' + encodeURIComponent(q.children || 0));
       S.results = r;
       if (!r.pix) { res.innerHTML = alertBox('warn', 'O pagamento por Pix ainda está sendo configurado neste site. Entre em contato com o hotel para reservar.'); return; }
-      const hd = '<p><b>' + esc(fmtDow(r.checkin)) + '</b> → <b>' + esc(fmtDow(r.checkout)) + '</b> · ' + r.nights + ' diária(s) · ' + r.guests + ' hóspede(s)</p>';
-      if (!r.items.length) { res.innerHTML = hd + alertBox('warn', 'Nenhum quarto comporta esse número de hóspedes. Tente reduzir a quantidade ou fale com o hotel.'); return; }
+      const hd = '<p><b>' + esc(fmtDow(r.checkin)) + '</b> → <b>' + esc(fmtDow(r.checkout)) + '</b> · ' + r.nights + ' diária(s) · ' + esc(r.guests_label) + '</p>';
+      if (!r.items.length) { res.innerHTML = hd + alertBox('warn', 'Nenhum quarto cadastrado no momento. Fale com o hotel.'); return; }
       const want = Number(new URLSearchParams(location.search).get('room')) || 0;
       res.innerHTML = hd + r.items.map((it) => '<article class="room" style="flex-direction:row;margin-bottom:14px;flex-wrap:wrap"><div class="ph' + (it.image_url ? '' : ' none') + '" style="flex:0 0 220px;aspect-ratio:auto;min-height:150px">' + (it.image_url ? '<img src="' + esc(it.image_url) + '" alt="' + esc(it.name) + '">' : Site.LOGO) + '</div>' +
         '<div class="bd" style="min-width:230px"><h3>' + esc(it.name) + '</h3><div class="meta">Até ' + it.capacity + ' hóspede(s) · sem café da manhã</div><p style="margin:4px 0;color:#5d5a4d">' + esc(it.description) + '</p>' +
@@ -58,7 +59,7 @@
   function step2() {
     clearTimers(); stepper(2); window.scrollTo(0, 0);
     const r = S.results, it = S.room;
-    summary({ room_name: it.name, checkin: r.checkin, checkout: r.checkout, guests: r.guests, nights: r.nights, rate_cents: it.rate_cents, total_cents: it.total_cents });
+    summary({ room_name: it.name, checkin: r.checkin, checkout: r.checkout, guests_label: r.guests_label, nights: r.nights, rate_cents: it.rate_cents, total_cents: it.total_cents });
     main.innerHTML = '<form id="f2" class="card" novalidate><h2 style="font-size:20px">Seus dados</h2><p class="hint" style="margin-bottom:14px">Usados para o registro da hospedagem e para identificar o Pix.</p>' +
       fld('guest_name', 'Nome completo', 'autocomplete="name" required maxlength="100"') +
       '<div class="row2">' + fld('guest_cpf', 'CPF', 'inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required maxlength="14"') + fld('guest_phone', 'Telefone / WhatsApp', 'type="tel" inputmode="tel" autocomplete="tel" placeholder="(67) 99999-9999" required maxlength="16"') + '</div>' +
@@ -77,7 +78,7 @@
       const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = 'Gerando o Pix…';
       const g = (n) => (f.elements[n].type === 'checkbox' ? f.elements[n].checked : f.elements[n].value);
       try {
-        const out = await api('/api/bookings', { method: 'POST', body: { room_type_id: it.id, checkin: r.checkin, checkout: r.checkout, guests: Number(r.guests), guest_name: g('guest_name'), guest_cpf: g('guest_cpf'), guest_phone: g('guest_phone'), guest_email: g('guest_email'), notes: g('notes'), consent: g('consent'), website: g('website') } });
+        const out = await api('/api/bookings', { method: 'POST', body: { room_type_id: it.id, checkin: r.checkin, checkout: r.checkout, adults: Number(r.adults), children: Number(r.children), guest_name: g('guest_name'), guest_cpf: g('guest_cpf'), guest_phone: g('guest_phone'), guest_email: g('guest_email'), notes: g('notes'), consent: g('consent'), website: g('website') } });
         S.ref = out; history.replaceState(null, '', '/reservar.html?c=' + encodeURIComponent(out.code) + '&t=' + encodeURIComponent(out.token));
         await showBooking();
       } catch (e) {
@@ -150,6 +151,6 @@
   /* ---------------- início ---------------- */
   const P = new URLSearchParams(location.search);
   if (P.get('c') && P.get('t')) { S.ref = { code: P.get('c'), token: P.get('t') }; showBooking(); }
-  else if (P.get('checkin') && P.get('checkout')) { S.q = { checkin: P.get('checkin'), checkout: P.get('checkout'), guests: P.get('guests') || 2 }; step1(true); }
+  else if (P.get('checkin') && P.get('checkout')) { S.q = { checkin: P.get('checkin'), checkout: P.get('checkout'), adults: P.get('adults') || P.get('guests') || 2, children: P.get('children') || 0 }; step1(true); }
   else step1(false);
 })();

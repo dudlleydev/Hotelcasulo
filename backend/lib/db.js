@@ -24,6 +24,10 @@ function open() {
 function init() {
   open();
   db.exec(require('./schema'));
+  // migração: bancos antigos não têm adultos/crianças
+  const cols = db.prepare('PRAGMA table_info(bookings)').all().map((c) => c.name);
+  if (!cols.includes('adults')) db.exec('ALTER TABLE bookings ADD COLUMN adults INTEGER NOT NULL DEFAULT 1; UPDATE bookings SET adults = guests;');
+  if (!cols.includes('children')) db.exec('ALTER TABLE bookings ADD COLUMN children INTEGER NOT NULL DEFAULT 0;');
   return db;
 }
 

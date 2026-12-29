@@ -1,0 +1,43 @@
+# VARIÁVEIS DE AMBIENTE — HOTEL CASULO (Hostinger > Node.js Web App > Variáveis de ambiente)
+# Preencha os campos marcados com <...>. Senhas e tokens: só digite aqui, nunca em chat ou no código.
+
+# --- Obrigatórias ---
+NODE_ENV=production
+BASE_URL=https://<seu-dominio.com.br>
+TIMEZONE=America/Campo_Grande
+# Caminho ABSOLUTO fora da pasta do app (senão um novo deploy pode apagar as reservas). Crie a pasta antes.
+DATABASE_PATH=/home/<usuario-da-hospedagem>/dados-hotelcasulo/hotelcasulo.db
+UPLOAD_DIR=/home/<usuario-da-hospedagem>/dados-hotelcasulo/uploads
+# NÃO defina PORT: a Hostinger escolhe sozinha.
+TRUST_PROXY=true
+
+# --- Primeiro acesso ao painel (APAGUE as 3 linhas depois do primeiro login) ---
+FIRST_ADMIN_NAME=<seu nome>
+FIRST_ADMIN_EMAIL=<seu e-mail>
+FIRST_ADMIN_PASSWORD=<senha forte, mín. 10 caracteres>
+
+# --- E-mail (Gmail com SENHA DE APP) ---
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=casulonas@gmail.com
+SMTP_PASS=<senha de app de 16 letras>
+MAIL_FROM=casulonas@gmail.com
+MAIL_FROM_NAME=Casulo Hotel
+
+# --- Pix: escolha UMA opção ---
+# Opção 1 (automática, Mercado Pago):
+MP_ACCESS_TOKEN=<token de PRODUÇÃO do Mercado Pago>
+# Opção 2 (manual, chave Pix do hotel; também dá para cadastrar no painel > Configurações):
+# PIX_KEY=<chave pix>
+# PIX_MERCHANT_NAME=<nome do recebedor, até 25 letras>
+# PIX_MERCHANT_CITY=<cidade, até 15 letras>
+
+# --- Opcionais (valores padrão já servem) ---
+BOOKING_HOLD_MINUTES=30
+BOOKING_MAX_NIGHTS=30
+BOOKING_MAX_AHEAD_DAYS=365
+GUEST_SESSION_HOURS=12
+SESSION_TTL_DAYS=14
+MAX_FAILED_LOGINS=5
+LOCK_MINUTES=15

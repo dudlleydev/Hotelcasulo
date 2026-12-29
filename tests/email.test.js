@@ -54,7 +54,7 @@ test.before(async () => {
 test.after(() => { ctx.server.close(); smtp.close(); db.close(); });
 
 const D = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-const booking = (over = {}) => ({ room_type_id: 1, checkin: D(5), checkout: D(6), guests: 2, guest_name: 'Maria da Silva', guest_email: 'maria@exemplo.com', guest_phone: '(67) 99999-1234', guest_cpf: '529.982.247-25', consent: true, ...over });
+const booking = (over = {}) => ({ room_type_id: 1, checkin: D(5), checkout: D(6), adults: 2, children: 1, guest_name: 'Maria da Silva', guest_email: 'maria@exemplo.com', guest_phone: '(67) 99999-1234', guest_cpf: '529.982.247-25', consent: true, ...over });
 
 test('pagamento confirmado: e-mail ao hóspede COM o PDF e aviso ao hotel com os dados da reserva', async () => {
   assert.equal(config.smtp.host, '127.0.0.1');

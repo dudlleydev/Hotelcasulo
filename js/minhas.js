@@ -12,7 +12,7 @@
     const link = '/reservar.html?c=' + encodeURIComponent(v.code) + '&t=' + encodeURIComponent(v.access_token);
     let h = '<section class="card bk"><h3><span>' + esc(v.code) + ' · ' + esc(v.room_name) + '</span><span class="badge ' + (tone[v.status] || 'off') + '">' + esc(v.status_label) + '</span></h3>' +
       '<div class="sum"><dl>' + row('Entrada', esc(fmtDow(v.checkin)) + ' — a partir das ' + esc(v.hotel.checkin_time)) + row('Saída', esc(fmtDow(v.checkout)) + ' — até às ' + esc(v.hotel.checkout_time)) +
-      row('Diárias', esc(v.nights) + ' · ' + esc(v.guests) + ' hóspede(s)') + row('Total', esc(money(v.total_cents)) + ' (Pix)') + row('Hóspede', esc(v.guest_name)) + row('Contato', esc(phone(v.guest_phone)) + ' · ' + esc(v.guest_email)) +
+      row('Diárias', esc(v.nights) + ' · ' + esc(v.guests_label)) + row('Total', esc(money(v.total_cents)) + ' (Pix)') + row('Hóspede', esc(v.guest_name)) + row('Contato', esc(phone(v.guest_phone)) + ' · ' + esc(v.guest_email)) +
       (v.hotel.address ? row('Endereço', esc(v.hotel.address) + (v.hotel.city_state ? ' — ' + esc(v.hotel.city_state) : '')) : '') + '</dl></div>';
     if (paid) h += '<div class="alert ok">As senhas de acesso e o número do seu quarto são enviados para o seu WhatsApp (' + esc(phone(v.guest_phone)) + '). Não compartilhe suas senhas com terceiros.</div><h4 style="margin:10px 0">Seu check-in em 3 passos</h4>' + STEPS;
     if (v.status === 'aguardando_pagamento') h += '<div class="alert warn">Pagamento pendente. Conclua o Pix antes de o tempo acabar.</div>';

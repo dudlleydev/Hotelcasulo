@@ -69,6 +69,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   checkout        TEXT NOT NULL,
   nights          INTEGER NOT NULL,
   guests          INTEGER NOT NULL,
+  adults          INTEGER NOT NULL DEFAULT 1,
+  children        INTEGER NOT NULL DEFAULT 0,
   rate_cents      INTEGER NOT NULL,
   total_cents     INTEGER NOT NULL,
   guest_name      TEXT NOT NULL,

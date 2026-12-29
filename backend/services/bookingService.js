@@ -66,14 +66,28 @@ function sweepExpired() {
   return r.changes;
 }
 
+/** Regra do hotel: cada quarto comporta no máximo 2 adultos e 1 criança. */
+const MAX_ADULTS = 2, MAX_CHILDREN = 1;
+const label = (a, c) => `${a} adulto${a > 1 ? 's' : ''}` + (c ? ` + ${c} criança${c > 1 ? 's' : ''}` : '');
+function parseGuests(q) {
+  const num = (v) => { const n = Number(v); return Number.isInteger(n) ? n : NaN; };
+  const adults = q.adults !== undefined && q.adults !== '' ? num(q.adults) : num(q.guests === undefined || q.guests === '' ? 1 : q.guests); // "guests" antigo = adultos
+  const children = q.children !== undefined && q.children !== '' ? num(q.children) : 0;
+  if (!(adults >= 1 && adults <= MAX_ADULTS)) return { error: { adults: `Cada quarto comporta de 1 a ${MAX_ADULTS} adultos.` } };
+  if (!(children >= 0 && children <= MAX_CHILDREN)) return { error: { children: `Cada quarto comporta até ${MAX_CHILDREN} criança.` } };
+  return { adults, children, guests: adults + children };
+}
+
 function search(q) {
-  const guests = Math.max(1, Math.min(20, parseInt(q.guests, 10) || 1));
+  const g = parseGuests(q);
+  if (g.error) throw E.validation(g.error);
+  const { adults, children, guests } = g;
   const nights = checkDates(q.checkin, q.checkout);
-  const items = rooms.listActive().filter((r) => r.capacity >= guests).map((r) => ({
-    id: r.id, name: r.name, description: r.description, capacity: r.capacity, image_url: r.image_url,
+  const items = rooms.listActive()  .map((r) => ({
+    id: r.id, name: r.name, description: r.description, image_url: r.image_url,
     rate_cents: r.price_cents, nights, total_cents: r.price_cents * nights, available: freeRooms(r, q.checkin, q.checkout),
   }));
-  return { checkin: q.checkin, checkout: q.checkout, nights, guests, items, breakfast: false, pix: pixMode() !== null };
+  return { checkin: q.checkin, checkout: q.checkout, nights, guests, adults, children, guests_label: label(adults, children), items, breakfast: false, pix: pixMode() !== null };
 }
 
 /* ------------------------------ criação ------------------------------ */
@@ -91,25 +105,27 @@ async function create(body) {
   const f = new Fields(body);
   const roomId = f.int('room_type_id', 'Quarto', { min: 1 });
   f.str('checkin', 'Entrada', { max: 10 }); f.str('checkout', 'Saída', { max: 10 });
-  const guests = f.int('guests', 'Hóspedes', { min: 1, max: 20 });
+  const rawG = { adults: body && body.adults, children: body && body.children, guests: body && body.guests };
   f.str('guest_name', 'Nome completo', { min: 5, max: 100, pattern: /^\S+(\s+\S+)+$/, patternMsg: 'Informe nome e sobrenome.' });
   f.email('guest_email', 'E-mail'); f.phone('guest_phone'); f.cpf('guest_cpf');
   f.str('notes', 'Observações', { max: 500, required: false, multiline: true });
   if (!f.bool('consent')) f.fail('consent', 'Para reservar, marque que concorda com a Política de Privacidade.');
   const v = f.done();
+  const pg = parseGuests(rawG);
+  if (pg.error) throw E.validation(pg.error);
+  const { adults, children, guests } = pg;
   const nights = checkDates(v.checkin, v.checkout);
 
   const out = db.tx(() => {
     sweepExpired();
     const room = rooms.get(roomId);
     if (!room || !room.active || room.quantity < 1) throw E.validation({ room_type_id: 'Este quarto não está disponível.' });
-    if (guests > room.capacity) throw E.validation({ guests: `Este quarto comporta até ${room.capacity} hóspede(s).` });
     if (freeRooms(room, v.checkin, v.checkout) < 1) throw E.conflict('Não há quarto disponível nessas datas. Escolha outras datas.', 'NO_AVAILABILITY');
     const code = newCode(), token = crypto.randomBytes(18).toString('base64url');
     const expires = new Date(Date.now() + config.booking.holdMinutes * 60_000);
-    const id = db.run(`INSERT INTO bookings (code, access_token, room_type_id, room_name, checkin, checkout, nights, guests, rate_cents, total_cents,
-        guest_name, guest_email, guest_phone, guest_cpf, notes, expires_at, pay_provider) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      code, token, room.id, room.name, v.checkin, v.checkout, nights, guests, room.price_cents, room.price_cents * nights,
+    const id = db.run(`INSERT INTO bookings (code, access_token, room_type_id, room_name, checkin, checkout, nights, guests, adults, children, rate_cents, total_cents,
+        guest_name, guest_email, guest_phone, guest_cpf, notes, expires_at, pay_provider) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      code, token, room.id, room.name, v.checkin, v.checkout, nights, guests, adults, children, room.price_cents, room.price_cents * nights,
       v.guest_name, v.guest_email, v.guest_phone, v.guest_cpf, v.notes || null, sqlDate(expires), mode === 'mercadopago' ? 'mercadopago' : 'manual').lastInsertRowid;
     return { id, code, token, expires, total: room.price_cents * nights };
   });
@@ -138,7 +154,7 @@ function guestView(b) {
   const pending = b.status === 'aguardando_pagamento';
   return {
     code: b.code, status: b.status, status_label: STATUS[b.status], pay_status: b.pay_status, pay_provider: b.pay_provider,
-    room_name: b.room_name, checkin: b.checkin, checkout: b.checkout, nights: b.nights, guests: b.guests,
+    room_name: b.room_name, checkin: b.checkin, checkout: b.checkout, nights: b.nights, guests: b.guests, adults: b.adults, children: b.children, guests_label: label(b.adults, b.children),
     rate_cents: b.rate_cents, total_cents: b.total_cents, guest_name: b.guest_name, guest_email: b.guest_email, guest_phone: b.guest_phone,
     guest_cpf: maskCpf(b.guest_cpf), notes: b.notes || '', breakfast: false,
     expires_at: pending ? iso(b.expires_at) : null,
@@ -234,7 +250,7 @@ async function handleWebhook(query, body) {
 /* ------------------------------ painel ------------------------------ */
 const adminView = (b) => ({
   id: b.id, code: b.code, status: b.status, status_label: STATUS[b.status], pay_status: b.pay_status, pay_status_label: PAY[b.pay_status], pay_provider: b.pay_provider,
-  room_type_id: b.room_type_id, room_name: b.room_name, checkin: b.checkin, checkout: b.checkout, nights: b.nights, guests: b.guests,
+  room_type_id: b.room_type_id, room_name: b.room_name, checkin: b.checkin, checkout: b.checkout, nights: b.nights, guests: b.guests, adults: b.adults, children: b.children, guests_label: label(b.adults, b.children),
   rate_cents: b.rate_cents, total_cents: b.total_cents, guest_name: b.guest_name, guest_email: b.guest_email, guest_phone: b.guest_phone, guest_cpf: b.guest_cpf,
   notes: b.notes || '', admin_notes: b.admin_notes || '', paid_claimed: !!b.paid_claimed_at, paid_at: iso(b.paid_at), created_at: iso(b.created_at), expires_at: iso(b.expires_at),
 });

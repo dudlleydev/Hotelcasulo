@@ -10,7 +10,7 @@ const { buildPayload, crc16 } = require(path.join(root, 'lib/pix'));
 
 let ctx, mp, anon, admin, staff;
 const D = (n) => addDays(todayLocal(), n);
-const guest = (over = {}) => ({ room_type_id: 1, checkin: D(5), checkout: D(7), guests: 2, guest_name: 'Maria da Silva', guest_email: 'maria@exemplo.com', guest_phone: '(67) 99999-1234', guest_cpf: '529.982.247-25', consent: true, ...over });
+const guest = (over = {}) => ({ room_type_id: 1, checkin: D(5), checkout: D(7), adults: 2, children: 1, guest_name: 'Maria da Silva', guest_email: 'maria@exemplo.com', guest_phone: '(67) 99999-1234', guest_cpf: '529.982.247-25', consent: true, ...over });
 
 test.before(async () => {
   mp = await fakeMp();
@@ -47,7 +47,12 @@ test('disponibilidade: valida datas e calcula o total (diárias x R$ 79,90)', as
   assert.equal((await anon.call('GET', `/api/availability?checkin=${D(-1)}&checkout=${D(1)}`)).status, 422);
   assert.equal((await anon.call('GET', `/api/availability?checkin=${D(3)}&checkout=${D(3)}`)).status, 422);
   assert.equal((await anon.call('GET', `/api/availability?checkin=${D(3)}&checkout=${D(60)}`)).status, 422);
-  assert.equal((await anon.call('GET', `/api/availability?checkin=${D(5)}&checkout=${D(8)}&guests=5`)).json.items.length, 0, 'capacidade do quarto');
+  const av = (q) => anon.call('GET', `/api/availability?checkin=${D(5)}&checkout=${D(8)}&${q}`);
+  assert.equal((await av('adults=2&children=1')).json.guests_label, '2 adultos + 1 criança');
+  assert.equal((await av('adults=3')).status, 422, 'no máximo 2 adultos');
+  assert.equal((await av('adults=2&children=2')).status, 422, 'no máximo 1 criança');
+  assert.equal((await av('adults=0')).status, 422);
+  assert.equal((await av('guests=2')).json.adults, 2, 'parâmetro antigo continua valendo');
 });
 
 test('Pix manual (chave do hotel): reserva segura o quarto, QR válido, hóspede avisa, recepção confirma', async () => {
@@ -188,4 +193,15 @@ test('contato chega ao painel', async () => {
   const r = await anon.call('POST', '/api/contact', { name: 'Maria', email: 'm@exemplo.com', subject: 'Dúvida', message: 'Vocês aceitam animais de estimação?', consent: true });
   assert.equal(r.status, 201);
   assert.equal((await staff.call('GET', '/api/admin/contacts')).json.total, 1);
+});
+
+test('reserva respeita o limite de 2 adultos + 1 criança e guarda a composição', async () => {
+  const mk = (over) => anon.call('POST', '/api/bookings', guest({ checkin: D(100), checkout: D(101), ...over }));
+  assert.equal((await mk({ adults: 3, children: 0 })).status, 422);
+  assert.equal((await mk({ adults: 2, children: 2 })).status, 422);
+  assert.equal((await mk({ adults: 1, children: -1 })).status, 422);
+  const ok = await mk({ adults: 2, children: 1 });
+  assert.equal(ok.status, 201);
+  const v = (await anon.call('GET', `/api/bookings/${ok.json.code}?t=${ok.json.token}`)).json;
+  assert.equal(v.adults, 2); assert.equal(v.children, 1); assert.equal(v.guests, 3); assert.equal(v.guests_label, '2 adultos + 1 criança');
 });

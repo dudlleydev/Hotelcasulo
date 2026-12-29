@@ -42,7 +42,7 @@
         (b.paid_claimed && b.status === 'aguardando_pagamento' ? '<div class="alert warn"><b>O hóspede avisou que pagou.</b> Confira o Pix de <b>' + UI.money(b.total_cents) + '</b> no extrato antes de confirmar.</div>' : '') +
         (b.status === 'pago_sem_vaga' ? '<div class="alert error"><b>Pix recebido depois de o quarto ser liberado.</b> Reembolse o hóspede (no seu banco/Mercado Pago) ou remarque, e depois cancele ou confirme esta reserva.</div>' : '') +
         row('Hóspede', esc(b.guest_name) + ' · CPF ' + esc(cpf(b.guest_cpf))) + row('Contato', '<a href="' + wa(b.guest_phone) + '" target="_blank" rel="noopener">' + esc(phone(b.guest_phone)) + ' (WhatsApp)</a> · <a href="mailto:' + esc(b.guest_email) + '">' + esc(b.guest_email) + '</a>') +
-        row('Quarto', esc(b.room_name) + ' · ' + b.guests + ' hóspede(s)') + row('Período', day(b.checkin) + ' → ' + day(b.checkout) + ' (' + b.nights + ' diária(s) × ' + UI.money(b.rate_cents) + ')') + row('Total', '<b>' + UI.money(b.total_cents) + '</b>') +
+        row('Quarto', esc(b.room_name) + ' · ' + esc(b.guests_label)) + row('Período', day(b.checkin) + ' → ' + day(b.checkout) + ' (' + b.nights + ' diária(s) × ' + UI.money(b.rate_cents) + ')') + row('Total', '<b>' + UI.money(b.total_cents) + '</b>') +
         (b.notes ? row('Observações do hóspede', esc(b.notes)) : '') + row('Criada em', esc(when(b.created_at))) + (b.paid_at ? row('Pago em', esc(when(b.paid_at))) : '') + (b.status === 'aguardando_pagamento' && b.expires_at ? row('Segura o quarto até', esc(when(b.expires_at))) : '') + '</div>' +
         (['confirmada', 'concluida', 'pago_sem_vaga'].includes(b.status) ? '<div class="card" style="margin:12px 0"><h3 style="margin:0 0 8px;font-size:15px">Aviso por WhatsApp e e-mail</h3>' +
           '<p style="margin:0 0 8px;font-size:13px">Envie ao hóspede as <b>senhas de acesso e o número do quarto</b> pelo WhatsApp (a conversa abre com a mensagem pronta):</p><p style="margin:0 0 10px;display:flex;gap:8px;flex-wrap:wrap">' +
@@ -95,7 +95,7 @@
       html: UI.field('name', 'Nome do quarto', UI.input('name', x.name, 'maxlength="60"')) +
         UI.field('description', 'Descrição', textarea('description', x.description, 'maxlength="400"')) +
         '<div class="row">' + UI.field('price', 'Diária (R$)', K.moneyInput('price', x.price_cents, 'inputmode="decimal"'), { hint: 'Preço por quarto, por noite.' }) +
-        UI.field('capacity', 'Hóspedes por quarto', UI.input('capacity', x.capacity || 2, 'min="1" max="20"', 'number')) + UI.field('quantity', 'Quantidade de quartos', UI.input('quantity', x.quantity == null ? 1 : x.quantity, 'min="0" max="500"', 'number'), { hint: 'Quantos quartos desse tipo o hotel tem.' }) + '</div>' +
+        UI.field('quantity', 'Quantidade de quartos', UI.input('quantity', x.quantity == null ? 1 : x.quantity, 'min="0" max="500"', 'number'), { hint: 'Quantos quartos desse tipo o hotel tem.' }) + '</div>' +
         '<div class="f" data-field="image_url"><label for="f-photo">Foto do quarto</label><input type="file" id="f-photo" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="image_url" value="' + esc(x.image_url || '') + '"><div id="photo-prev" style="margin-top:8px">' + (x.image_url ? '<img src="' + esc(x.image_url) + '" alt="" style="max-width:220px;border-radius:8px">' : '') + '</div></div>' +
         UI.field('position', 'Ordem na lista', UI.input('position', x.position || 0, 'min="0" max="999"', 'number')) + UI.check('active', 'Ativo (aparece no site e aceita reservas)', x.id ? x.active : true),
       afterRender: (form) => {
@@ -108,7 +108,7 @@
         prev.addEventListener('click', (ev) => { if (ev.target.id === 'rm-photo') { hid.value = ''; prev.innerHTML = ''; file.value = ''; } });
       },
       aliases: { price_cents: 'price' },
-      onSubmit: async (d) => { const body = { ...d, capacity: Number(d.capacity), quantity: Number(d.quantity), position: Number(d.position || 0) }; const r = x.id ? await Api.put('/api/admin/rooms/' + x.id, body) : await Api.post('/api/admin/rooms', body); K.toastOk('Quarto salvo.'); return r; },
+      onSubmit: async (d) => { const body = { ...d, capacity: 3, quantity: Number(d.quantity), position: Number(d.position || 0) }; const r = x.id ? await Api.put('/api/admin/rooms/' + x.id, body) : await Api.post('/api/admin/rooms', body); K.toastOk('Quarto salvo.'); return r; },
     });
   }
   AdminViews.quartos = {
@@ -116,7 +116,7 @@
       let items = [];
       async function load() {
         items = (await Api.get('/api/admin/rooms')).items;
-        $('#list', root).innerHTML = items.length ? UI.table(['Quarto', 'Diária', 'Hóspedes', 'Qtd.', 'Situação', ''], items.map((r) => '<tr><td>' + esc(r.name) + '</td><td>' + UI.money(r.price_cents) + '</td><td>' + r.capacity + '</td><td>' + r.quantity + '</td><td>' + UI.flag(r.active, 'Ativo', 'Inativo') + '</td><td><button type="button" class="btn btn-sm btn-outline" data-e="' + r.id + '">Editar</button> <button type="button" class="btn btn-sm btn-danger" data-d="' + r.id + '">Excluir</button></td></tr>').join('')) : UI.empty('Nenhum quarto cadastrado.');
+        $('#list', root).innerHTML = items.length ? UI.table(['Quarto', 'Diária', 'Hóspedes', 'Qtd.', 'Situação', ''], items.map((r) => '<tr><td>' + esc(r.name) + '</td><td>' + UI.money(r.price_cents) + '</td><td>2 adultos + 1 criança</td><td>' + r.quantity + '</td><td>' + UI.flag(r.active, 'Ativo', 'Inativo') + '</td><td><button type="button" class="btn btn-sm btn-outline" data-e="' + r.id + '">Editar</button> <button type="button" class="btn btn-sm btn-danger" data-d="' + r.id + '">Excluir</button></td></tr>').join('')) : UI.empty('Nenhum quarto cadastrado.');
       }
       root.innerHTML = UI.head('Quartos', '<button type="button" class="btn" id="new">Novo quarto</button>') + '<div class="alert info">Cada tipo de quarto tem preço, capacidade e <b>quantidade</b>. O site só vende enquanto houver quarto livre nas datas escolhidas.</div><div class="card" id="list"></div>';
       $('#new', root).onclick = () => then(roomForm(), load);
