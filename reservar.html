@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservar — Hotel Casulo</title>
+<meta name="description" content="Escolha as datas, preencha seus dados e pague a reserva pelo Pix, direto no site.">
+<link rel="canonical" href="{{BASE}}/reservar.html">
+<meta name="theme-color" content="#232320">
+<link rel="icon" href="/assets/img/favicon.png?v=casulo2" type="image/png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=casulo2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header id="hdr"></header>
+<div class="page-hero"><div class="container"><h1>Reservar</h1><p>Diária sem café da manhã · pagamento pelo Pix</p></div><div class="slats-bar slats"></div></div>
+<main id="conteudo" class="container">
+  <div class="wrap">
+    <div>
+      <ol class="stepper" id="stepper" aria-label="Etapas"></ol>
+      <div id="main" aria-live="polite"></div>
+      <details class="lk no-print" id="consultar"><summary>Já tenho uma reserva — consultar</summary>
+        <form id="lk" class="card" style="margin-top:10px" novalidate>
+          <div class="row2"><div class="f"><label class="l" for="lk-code">Código da reserva</label><input id="lk-code" name="code" placeholder="HC-XXXXXX" autocomplete="off"></div>
+          <div class="f"><label class="l" for="lk-mail">E-mail usado na reserva</label><input id="lk-mail" name="email" type="email" autocomplete="email"></div></div>
+          <div id="lk-err"></div><button class="btn dark" type="submit">Consultar</button>
+        </form></details>
+    </div>
+    <aside class="aside" id="aside"></aside>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<script src="/js/site.js" defer></script>
+<script src="/js/qr.js" defer></script>
+<script src="/js/reservar.js" defer></script>
+</body>
+</html>

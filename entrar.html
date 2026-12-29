@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — Hotel Casulo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#232320">
+<link rel="icon" href="/assets/img/favicon.png?v=casulo2" type="image/png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=casulo2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header id="hdr"></header>
+<div class="page-hero"><div class="container"><h1>Minhas reservas</h1><p>Entre com o e-mail da reserva para ver os dados e o passo a passo do check-in</p></div><div class="slats-bar slats"></div></div>
+<main id="conteudo" class="container">
+  <div class="wrap">
+    <div id="box">
+      <form id="f1" class="card" novalidate>
+        <h2 style="font-size:20px">Receber código por e-mail</h2>
+        <p class="hint" style="margin-top:0">Informe o e-mail usado na reserva. Enviaremos um código de 6 dígitos, válido por 10 minutos. Não precisa de senha.</p>
+        <div class="f"><label class="l" for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div id="e1"></div><button class="btn" type="submit">Enviar código</button>
+      </form>
+      <form id="f2" class="card" novalidate hidden>
+        <h2 style="font-size:20px">Digite o código</h2>
+        <p class="hint" id="sent" style="margin-top:0"></p>
+        <div class="f"><label class="l" for="cd">Código de 6 dígitos</label><input id="cd" class="codein" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></div>
+        <div id="e2"></div><button class="btn" type="submit">Entrar</button> <button class="btn line" type="button" id="back">Usar outro e-mail</button>
+      </form>
+      <div id="alt" class="card" style="margin-top:14px" hidden><h3>Prefere usar o código da reserva?</h3><p>Use o código (HC-XXXXXX) e o e-mail em <a href="/reservar.html#consultar">Consultar reserva</a>.</p></div>
+    </div>
+    <aside class="aside"><div class="card"><h3>Ainda não reservou?</h3><p>Escolha as datas e pague pelo Pix, direto no site.</p><a class="btn olive block" href="/reservar.html">Reservar agora</a></div></aside>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<script src="/js/site.js" defer></script>
+<script src="/js/entrar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{HOTEL}} — Reserve online e pague pelo Pix</title>
+<meta name="description" content="{{TAGLINE}} Diária de R$ 79,90, sem café da manhã. Reserva online com pagamento pelo Pix.">
+<link rel="canonical" href="{{BASE}}/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{{HOTEL}}"><meta property="og:title" content="{{HOTEL}} — Reserve online e pague pelo Pix"><meta property="og:description" content="{{TAGLINE}}"><meta property="og:url" content="{{BASE}}/"><meta property="og:image" content="{{BASE}}/assets/img/og.jpg">
+<meta name="theme-color" content="#232320">
+<link rel="icon" href="/assets/img/favicon.png?v=casulo2" type="image/png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=casulo2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header id="hdr"></header>
+<main id="conteudo">
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Hospedagem</span>
+    <h1>{{HOTEL}}</h1>
+    <p class="lead">{{TAGLINE}}</p>
+    <div class="chips">
+      <span class="chip">Diária <b id="hero-price">R$ 79,90</b></span>
+      <span class="chip">Pagamento pelo <b>Pix</b></span>
+      <span class="chip">Café da manhã <b>não incluso</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="search" aria-label="Buscar datas">
+  <div class="container">
+    <form id="sf" action="/reservar.html" method="get">
+      <div><label class="l" for="ci">Entrada</label><input type="date" id="ci" name="checkin" required></div>
+      <div><label class="l" for="co">Saída</label><input type="date" id="co" name="checkout" required></div>
+      <div><label class="l" for="gs">Hóspedes</label><select id="gs" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <button class="btn" type="submit">Ver disponibilidade</button>
+    </form>
+  </div>
+</section>
+
+<section class="s">
+  <div class="container">
+    <div class="grid3">
+      <div class="card fact"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><div class="big" id="fact-price">R$ 79,90</div><p>por diária, por quarto. O valor total aparece antes de você pagar.</p></div>
+      <div class="card fact"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg></span><div class="big">Pix</div><p>Pague direto no site, com QR Code ou “copia e cola”, e feche a reserva em minutos.</p></div>
+      <div class="card fact warn"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><div class="big">Sem café</div><p>A diária não inclui café da manhã. Você sabe exatamente o que está contratando.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s alt" id="quartos">
+  <div class="container">
+    <span class="kicker">Hospedagem</span><h2>Nossos quartos</h2>
+    <p class="lead">Escolha as datas na busca acima e veja o que está livre.</p>
+    <div class="rooms" id="rooms"><div class="loading">Carregando…</div></div>
+  </div>
+</section>
+
+<section class="s" id="como-funciona">
+  <div class="container">
+    <span class="kicker">Simples e rápido</span><h2>Como reservar</h2>
+    <ol class="steps">
+      <li><h3>Escolha as datas</h3><p>Informe entrada, saída e o número de hóspedes.</p></li>
+      <li><h3>Preencha seus dados</h3><p>Nome, CPF, e-mail e telefone para o registro da hospedagem.</p></li>
+      <li><h3>Pague pelo Pix</h3><p>QR Code ou “copia e cola”. O quarto fica reservado enquanto você paga.</p></li>
+      <li><h3>Receba a confirmação</h3><p>Com o pagamento confirmado, você recebe o código, um e-mail com o PDF do check-in e as senhas de acesso e o número do quarto pelo WhatsApp.</p></li>
+    </ol>
+    <div class="checkin3"><h3>Check-in autônomo, sem fila</h3><ol><li><b>Acesso à recepção</b> — abra a porta com a senha enviada pelo WhatsApp.</li><li><b>Retire seu kit</b> — no lado direito da recepção, o kit do número do seu quarto.</li><li><b>Retire a chave</b> — abra o cofre com a senha enviada e pegue a chave do quarto.</li></ol></div>
+    <p class="center" style="margin-top:28px"><a class="btn" href="/reservar.html">Reservar agora</a></p>
+  </div>
+</section>
+
+<section class="s alt" id="hotel">
+  <div class="container about">
+    <div><span class="kicker">O hotel</span><h2 id="ab-title">Hotel Casulo</h2><p class="lead" id="ab-text"></p><div id="ab-amen"></div></div>
+    <div class="card"><h3>Informações</h3><dl class="info" id="ab-info"></dl></div>
+  </div>
+</section>
+</main>
+<footer id="ftr"></footer>
+<script src="/js/site.js" defer></script>
+<script src="/js/home.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "HOTELCASULO: iniciar site", "type": "node", "request": "launch", "program": "${workspaceFolder}/backend/server.js", "runtimeArgs": ["--disable-warning=ExperimentalWarning"], "console": "integratedTerminal" }
+  ]
+}
