@@ -32,6 +32,22 @@
       '<div class="f"><label class="l" for="a-c">Crianças</label><select id="a-c">' + [0, 1].map((n) => '<option' + (n === Number(q.children || 0) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div></div><p class="hint" style="margin-top:-6px">Cada quarto comporta até 2 adultos e 1 criança.</p>' +
       '<div id="e1"></div><button class="btn" type="submit">Ver quartos disponíveis</button></form><div id="res" style="margin-top:20px"></div>';
     const ci = $('#a-ci'), co = $('#a-co');
+    const btn = $('#f1 button[type=submit]');
+    let blocked = [];
+    const fmt = (d) => d.split('-').reverse().slice(0, 2).join('/');
+    const lastNight = (to) => addDays(to, -1);
+    const clash = () => blocked.find((x) => ci.value < x.to && co.value > x.from);
+    const check = () => {
+      const c = clash(), box = $('#e1');
+      if (c && ci.value && co.value) { box.innerHTML = alertBox('warn', 'Indisponível: o quarto está ocupado de ' + fmt(c.from) + ' a ' + fmt(c.to) + ' (saída em ' + fmt(c.to) + '). Escolha outras datas.'); btn.disabled = true; }
+      else { if (box.querySelector('.alert')) box.innerHTML = ''; btn.disabled = false; }
+    };
+    api('/api/availability/blocked').then((d) => {
+      blocked = d.ranges || [];
+      if (blocked.length) $('#res').insertAdjacentHTML('beforebegin', '<div class="card" id="occ" style="margin-top:16px"><h3 style="margin:0 0 6px;font-size:15px">Datas indisponíveis</h3><p style="margin:0;font-size:14px;color:#5d5a4d">' + blocked.slice(0, 12).map((x) => '<span class="badge off" style="margin:2px 4px 2px 0">' + fmt(x.from) + ' a ' + fmt(lastNight(x.to)) + '</span>').join('') + (blocked.length > 12 ? ' …' : '') + '</p></div>');
+      check();
+    }).catch(() => {});
+    ci.addEventListener('change', check); co.addEventListener('change', check);
     ci.addEventListener('change', () => { co.min = addDays(ci.value, 1); if (co.value <= ci.value) co.value = addDays(ci.value, 1); });
     $('#f1').addEventListener('submit', (ev) => { ev.preventDefault(); search({ checkin: ci.value, checkout: co.value, adults: $('#a-a').value, children: $('#a-c').value }); });
     if (auto) search(q);

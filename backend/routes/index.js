@@ -34,6 +34,7 @@ function buildRouter() {
   /* ---------------- público ---------------- */
   r.get('/api/health', () => ({ ok: true }));
   r.get('/api/site', (ctx) => { pub(ctx); return { settings: settings.publicView(), rooms: rooms.listActive().map((x) => ({ id: x.id, name: x.name, description: x.description, capacity: x.capacity, price_cents: x.price_cents, image_url: x.image_url })), pix: bookings.pixMode() !== null, breakfast: false }; });
+  r.get('/api/availability/blocked', (ctx) => { pub(ctx); return bookings.blockedRanges(); });
   r.get('/api/availability', (ctx) => { pub(ctx); return bookings.search(ctx.query); });
   r.post('/api/bookings', { csrf: 'origin', rate: 'booking' }, async (ctx) => { const out = await bookings.create(ctx.body); ctx.status = 201; return out; });
   r.post('/api/guest/code', { csrf: 'origin', rate: 'guest' }, (ctx) => guest.requestCode(ctx.body));
@@ -55,6 +56,7 @@ function buildRouter() {
   r.get('/api/admin/bookings/:id', B, (ctx) => bookings.get(id(ctx)));
   r.put('/api/admin/bookings/:id', B, (ctx) => { const out = bookings.act(id(ctx), ctx.body, ctx.user.id); audit(ctx, 'booking.' + (ctx.body && ctx.body.action), 'booking', ctx.params.id); return out; });
   r.post('/api/admin/emails/retry', B, (ctx) => { const n = emailSvc.retryFailed(); audit(ctx, 'emails.retry', 'email', null); return { requeued: n }; });
+  r.post('/api/admin/whatsapp/retry', B, (ctx) => { const n = require('../services/whatsappService').retryFailed(); audit(ctx, 'whatsapp.retry', 'whatsapp', null); return { requeued: n }; });
   r.del('/api/admin/bookings/:id', { auth: 'admin' }, (ctx) => { bookings.remove(id(ctx)); audit(ctx, 'booking.delete', 'booking', ctx.params.id); return { ok: true }; });
 
   /* ---------------- quartos ---------------- */

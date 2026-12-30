@@ -13,6 +13,7 @@ const users = require('./repositories/userRepository');
 const rooms = require('./services/roomService');
 const bookings = require('./services/bookingService');
 const emailService = require('./services/emailService');
+const whatsappService = require('./services/whatsappService');
 const guestService = require('./services/guestService');
 const mailer = require('./lib/mailer');
 const { Fields } = require('./lib/validators');
@@ -55,6 +56,9 @@ async function start() {
     if (config.isProd && !config.https) logger.warn('BASE_URL sem https:// em produção. Use HTTPS (cookies Secure e HSTS exigem).');
     bookings.startSweeper();
     emailService.start();
+    whatsappService.start();
+    if (!whatsappService.enabled()) logger.warn('WhatsApp automático NÃO configurado (WHATSAPP_PROVIDER). Os avisos ao hotel seguem por e-mail e pelos botões do painel.');
+    whatsappService.processQueue().catch(() => {});
     setInterval(() => { try { guestService.cleanup(); } catch (e) { /* ignora */ } }, 3600_000).unref();
     if (!mailer.enabled()) logger.warn('E-mail NÃO configurado (SMTP_HOST, SMTP_USER, SMTP_PASS): confirmações com PDF e login do hóspede por código ficam desligados. Veja o README.');
     else logger.info('E-mail (SMTP) configurado.');
@@ -65,6 +69,7 @@ async function start() {
     logger.info(`${sig} recebido: encerrando...`);
     bookings.stopSweeper();
     emailService.stop();
+    whatsappService.stop();
     server.close(() => { db.close(); process.exit(0); });
     setTimeout(() => process.exit(1), 10_000).unref();
   };

@@ -128,6 +128,21 @@ CREATE TABLE IF NOT EXISTS emails (
 CREATE INDEX IF NOT EXISTS idx_emails_status ON emails(status, next_try_at);
 CREATE INDEX IF NOT EXISTS idx_emails_booking ON emails(booking_id);
 
+CREATE TABLE IF NOT EXISTS wa_messages (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id  INTEGER REFERENCES bookings(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL,
+  to_phone    TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','enviado','erro')),
+  tries       INTEGER NOT NULL DEFAULT 0,
+  last_error  TEXT,
+  next_try_at TEXT NOT NULL DEFAULT (datetime('now')),
+  sent_at     TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_wa_status ON wa_messages(status, next_try_at);
+
 CREATE TABLE IF NOT EXISTS guest_codes (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   email      TEXT NOT NULL,

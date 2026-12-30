@@ -227,7 +227,7 @@ function serveStatic(req, res, pathname) {
   const isAdmin = parts[0] === 'admin';
   let allowed;
   if (isAdmin) allowed = (parts.length === 2 && parts[1] === 'index.html') || (parts.length >= 3 && ADMIN_DIRS.has(parts[1]));
-  else allowed = parts.length === 1 ? PUBLIC_PAGES.has(parts[0]) : PUBLIC_DIRS.has(parts[0]);
+  else allowed = parts.length === 1 ? (PUBLIC_PAGES.has(parts[0]) || /^google[0-9a-f]{16}\.html$/.test(parts[0])) : PUBLIC_DIRS.has(parts[0]);
   if (!allowed) return send404(req, res, wantsHtml);
 
   const base = config.root;

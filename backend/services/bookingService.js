@@ -20,6 +20,7 @@ const rooms = require('./roomService');
 const settings = require('./settingsService');
 const mp = require('./mercadoPago');
 const emails = require('./emailService');
+const wa = require('./whatsappService');
 
 const STATUS = {
   aguardando_pagamento: 'Aguardando pagamento', confirmada: 'Confirmada', concluida: 'Concluída',
@@ -59,6 +60,29 @@ function freeRooms(room, checkin, checkout, excludeId = 0) {
     if (used > worst) worst = used;
   }
   return Math.max(0, room.quantity - worst);
+}
+
+/** Noites em que NENHUM tipo de quarto tem vaga, agrupadas em períodos [from, to) — to = primeiro dia livre (saída). */
+function blockedRanges() {
+  sweepExpired();
+  const types = rooms.listActive();
+  const today = todayLocal();
+  const days = config.booking.maxAheadDays;
+  if (!types.length) return { ranges: [{ from: today, to: addDays(today, days) }] };
+  const rows = db.all(`SELECT room_type_id, checkin, checkout FROM bookings WHERE checkout > ? AND ${HOLDING_SQL}`, today, sqlNow());
+  const full = [];
+  for (let i = 0; i < days; i++) {
+    const d = addDays(today, i);
+    full.push(types.every((t) => rows.filter((r) => r.room_type_id === t.id && r.checkin <= d && r.checkout > d).length >= t.quantity));
+  }
+  const ranges = [];
+  for (let i = 0; i < days; i++) {
+    if (!full[i]) continue;
+    let j = i; while (j < days && full[j]) j++;
+    ranges.push({ from: addDays(today, i), to: addDays(today, j) });
+    i = j;
+  }
+  return { ranges };
 }
 
 function sweepExpired() {
@@ -145,6 +169,7 @@ async function create(body) {
     db.run("UPDATE bookings SET status = 'cancelada', pay_status = 'cancelado', updated_at = datetime('now') WHERE id = ?", out.id);
     throw e;
   }
+  wa.queue(out.id, 'nova');
   return { code: out.code, token: out.token };
 }
 
@@ -201,6 +226,8 @@ function claimPaid(code, token) {
 function markPaid(id, { by = null, source } = {}) {
   const out = markPaidTx(id, { by, source });
   try { emails.queueBookingEmails(id); } catch (e) { logger.error('Fila de e-mails: ' + e.message); }
+  const st = db.get('SELECT status FROM bookings WHERE id = ?', id);
+  if (st) wa.queue(id, st.status === 'pago_sem_vaga' ? 'sem_vaga' : 'paga');
   return out;
 }
 function markPaidTx(id, { by = null, source } = {}) {
@@ -272,7 +299,7 @@ function get(id) {
   if (!b) throw E.notFound('Reserva não encontrada.');
   const st = settings.getAll(), paid = ['confirmada', 'concluida', 'pago_sem_vaga'].includes(b.status);
   return {
-    ...adminView(b), emails: emails.forBooking(b.id), email_ready: emails.overview().configured,
+    ...adminView(b), emails: emails.forBooking(b.id), whatsapp: wa.forBooking(b.id), wa_auto: wa.enabled(), email_ready: emails.overview().configured,
     // atalhos de WhatsApp (abrem a conversa com a mensagem pronta; quem envia é uma pessoa)
     wa_guest: paid && b.guest_phone ? emails.waLink(b.guest_phone, `Olá, ${b.guest_name.split(' ')[0]}! Sua reserva ${b.code} no ${st.hotel_name} está confirmada. Seguem as senhas de acesso e o número do seu quarto:`) : null,
     wa_hotel: paid && st.whatsapp ? emails.waLink(st.whatsapp, emails.whatsappText(b, st, 'RESERVA CONFIRMADA E PAGA')) : null,
@@ -291,6 +318,7 @@ function act(id, body, userId) {
     if (!['aguardando_pagamento', 'expirada', 'pago_sem_vaga'].includes(b.status)) throw E.conflict('Esta reserva não pode ser confirmada.', 'BAD_STATE');
     if (b.status === 'pago_sem_vaga') {
       db.run("UPDATE bookings SET status = 'confirmada', updated_at = datetime('now') WHERE id = ?", id);
+      wa.queue(id, 'paga');
       try { emails.queueBookingEmails(id, { force: true }); } catch (e) { logger.error('Fila de e-mails: ' + e.message); }
       return get(id);
     }
@@ -329,11 +357,11 @@ function summary() {
     no_room: n("SELECT COUNT(*) AS n FROM bookings WHERE status = 'pago_sem_vaga'"),
     upcoming: n("SELECT COUNT(*) AS n FROM bookings WHERE checkin >= ? AND status = 'confirmada'", today),
     pix_mode: pixMode(),
-    email: emails.overview(),
+    email: emails.overview(), whatsapp: wa.overview(),
     latest: db.all("SELECT * FROM bookings WHERE status IN ('confirmada','aguardando_pagamento','pago_sem_vaga') ORDER BY id DESC LIMIT 6").map(adminView),
   };
 }
 let timer = null;
 const startSweeper = () => { if (!timer) { timer = setInterval(() => { try { sweepExpired(); } catch (e) { /* ignora */ } }, 60_000); timer.unref(); } };
 const stopSweeper = () => { if (timer) { clearInterval(timer); timer = null; } };
-module.exports = { guestView, STATUS, pixMode, search, create, status, lookup, claimPaid, markPaid, handleWebhook, applyMpPayment, list, get, act, remove, summary, sweepExpired, startSweeper, stopSweeper, freeRooms, checkDates };
+module.exports = { blockedRanges, guestView, STATUS, pixMode, search, create, status, lookup, claimPaid, markPaid, handleWebhook, applyMpPayment, list, get, act, remove, summary, sweepExpired, startSweeper, stopSweeper, freeRooms, checkDates };

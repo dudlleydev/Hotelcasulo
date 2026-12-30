@@ -205,3 +205,25 @@ test('reserva respeita o limite de 2 adultos + 1 criança e guarda a composiçã
   const v = (await anon.call('GET', `/api/bookings/${ok.json.code}?t=${ok.json.token}`)).json;
   assert.equal(v.adults, 2); assert.equal(v.children, 1); assert.equal(v.guests, 3); assert.equal(v.guests_label, '2 adultos + 1 criança');
 });
+
+test('datas ocupadas: depois de reservar, o quarto some das datas e o calendário informa o período', async () => {
+  const ci = D(120), co = D(123);
+  const c = await anon.call('POST', '/api/bookings', guest({ checkin: ci, checkout: co, adults: 2, children: 0 }));
+  assert.equal(c.status, 201);
+  const q = (a, b) => anon.call('GET', `/api/availability?checkin=${a}&checkout=${b}&adults=2`);
+  assert.equal((await q(ci, co)).json.items[0].available, 0, 'mesmo período: esgotado');
+  assert.equal((await q(D(121), D(122))).json.items[0].available, 0, 'dentro do período: esgotado');
+  assert.equal((await q(D(119), D(121))).json.items[0].available, 0, 'sobreposição na entrada');
+  assert.equal((await q(D(122), D(125))).json.items[0].available, 0, 'sobreposição na saída');
+  assert.equal((await q(co, D(125))).json.items[0].available, 1, 'a saída libera o quarto no mesmo dia');
+  assert.equal((await q(D(117), ci)).json.items[0].available, 1, 'terminar no dia da entrada é permitido');
+  assert.equal((await anon.call('POST', '/api/bookings', guest({ checkin: D(121), checkout: D(124), adults: 2, children: 0 }))).status, 409, 'não deixa reservar de novo');
+  const b = (await anon.call('GET', '/api/availability/blocked')).json.ranges;
+  assert.ok(b.some((r) => r.from === ci && r.to === co), 'período aparece como indisponível');
+});
+
+test('arquivo de verificação do Google Search Console é servido na raiz, intacto', async () => {
+  const r = await fetch(ctx.base + '/google99f031fa8659065d.html');
+  assert.equal(r.status, 200);
+  assert.equal((await r.text()).trim(), 'google-site-verification: google99f031fa8659065d.html');
+});

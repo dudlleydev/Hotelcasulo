@@ -41,3 +41,14 @@ GUEST_SESSION_HOURS=12
 SESSION_TTL_DAYS=14
 MAX_FAILED_LOGINS=5
 LOCK_MINUTES=15
+
+# --- WhatsApp AUTOMÁTICO para o hotel (67) 99687-9248 (opcional; escolha UM provedor) ---
+# Opção A: API oficial do WhatsApp Business (Meta). Precisa de conta Meta for Developers + número comercial.
+# WHATSAPP_PROVIDER=cloud
+# WHATSAPP_TOKEN=<token permanente>
+# WHATSAPP_PHONE_ID=<ID do número de envio>
+# WHATSAPP_TEMPLATE=<nome do modelo aprovado, com 1 variável no corpo>   (necessário se o dono não tiver escrito ao número nas últimas 24 h)
+# WHATSAPP_TEMPLATE_LANG=pt_BR
+# Opção B: CallMeBot (gratuito, de terceiros, não oficial): manda ao seu próprio WhatsApp.
+# WHATSAPP_PROVIDER=callmebot
+# CALLMEBOT_APIKEY=<chave recebida do CallMeBot>

@@ -38,7 +38,7 @@ SMTP_PASS=<senha de app de 16 letras>
 
 Sem isso o site funciona, mas não envia e-mails (o painel mostra um aviso).
 
-**WhatsApp (67) 99687-9248:** o site **não envia WhatsApp sozinho** (isso exige a API oficial do WhatsApp Business, com conta Meta e modelos aprovados). O que ele faz: (1) o e-mail de aviso ao hotel traz os dados da reserva e links prontos do WhatsApp; (2) no painel, em cada reserva paga, os botões **WhatsApp do hóspede** (para enviar senhas e número do quarto) e **Enviar dados ao WhatsApp do hotel** abrem a conversa com a mensagem pronta; (3) a página de confirmação do hóspede tem o botão “Enviar minha confirmação ao hotel pelo WhatsApp”.
+**WhatsApp (67) 99687-9248:** a cada reserva (criada e paga) o site pode avisar o hotel **automaticamente**, se você configurar um provedor (variáveis `WHATSAPP_*`, veja `VARIAVEIS-HOSTINGER.txt`): API oficial da Meta (`cloud`; fora da janela de 24 h exige um modelo de mensagem aprovado) ou CallMeBot (`callmebot`, gratuito e não oficial). Sem provedor, valem os recursos manuais: (1) o e-mail de aviso ao hotel traz os dados da reserva e links prontos do WhatsApp; (2) no painel, em cada reserva paga, os botões **WhatsApp do hóspede** (para enviar senhas e número do quarto) e **Enviar dados ao WhatsApp do hotel** abrem a conversa com a mensagem pronta; (3) a página de confirmação do hóspede tem o botão “Enviar minha confirmação ao hotel pelo WhatsApp”.
 
 ## Regras de reserva
 - O quarto fica **segurado por 30 min** (`BOOKING_HOLD_MINUTES`) esperando o Pix; depois a reserva expira e o quarto volta a ficar livre.

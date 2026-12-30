@@ -89,6 +89,17 @@ function build() {
       fromName: str('MAIL_FROM_NAME', 'Casulo Hotel'),
       rejectUnauthorized: bool('SMTP_TLS_STRICT', true),
     },
+    // WhatsApp AUTOMÁTICO para o hotel (opcional). Credenciais só por variável de ambiente.
+    whatsapp: {
+      provider: str('WHATSAPP_PROVIDER', ''),        // 'cloud' (API oficial da Meta) ou 'callmebot'
+      token: process.env.WHATSAPP_TOKEN || '',       // cloud: token permanente
+      phoneId: str('WHATSAPP_PHONE_ID', ''),         // cloud: ID do número de envio
+      template: str('WHATSAPP_TEMPLATE', ''),        // cloud: nome do modelo aprovado (1 variável no corpo); vazio = texto livre
+      templateLang: str('WHATSAPP_TEMPLATE_LANG', 'pt_BR'),
+      apiUrl: str('WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
+      callmebotKey: process.env.CALLMEBOT_APIKEY || '',
+      callmebotUrl: str('CALLMEBOT_URL', 'https://api.callmebot.com/whatsapp.php'),
+    },
     session: { cookieName: 'casulo_sid', guestCookieName: 'casulo_guest', guestTtlHours: num('GUEST_SESSION_HOURS', 12), ttlDays: num('SESSION_TTL_DAYS', 14), guestTtlDays: 1 },
     security: {
       maxFailedLogins: num('MAX_FAILED_LOGINS', 5),
